@@ -1,4 +1,33 @@
 (function () {
+    var loader = document.getElementById('lvLoader');
+    if (!loader) return;
+
+    var MIN_TIME = 1650;
+    var MAX_TIME = 3200;
+    var start = performance.now();
+    var done = false;
+
+    function hideLoader() {
+        if (done) return;
+        done = true;
+        var wait = Math.max(0, MIN_TIME - (performance.now() - start));
+        setTimeout(function () {
+            loader.classList.add('is-done');
+            setTimeout(function () {
+                if (loader.parentNode) loader.parentNode.removeChild(loader);
+            }, 1050);
+        }, wait);
+    }
+
+    if (document.readyState === 'complete') {
+        hideLoader();
+    } else {
+        window.addEventListener('load', hideLoader, { once: true });
+        setTimeout(hideLoader, MAX_TIME);
+    }
+})();
+
+(function () {
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var targets = document.querySelectorAll('.hero h1, .sec h2, .worth h2, .footer-top h2');
     if (!targets.length || reduced) return;
@@ -277,7 +306,7 @@
     var barEl = document.getElementById('spopBar');
     if (!popup || !timeEl || !barEl) return;
 
-    var FIRST_SHOW_MS = 1200;
+    var FIRST_SHOW_MS = 2800;
     var AUTO_REOPEN_MS = 5 * 1000;
     var CLOSE_REOPEN_MS = 10 * 1000;
     var TIMER_SEC = 60;

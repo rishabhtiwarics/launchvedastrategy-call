@@ -19,6 +19,133 @@ body {
     padding: 28px 14px
 }
 
+/* full-screen purple split-curtain logo loader */
+.lv-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: grid;
+    place-items: center;
+    overflow: hidden
+}
+
+.lv-loader.is-done {
+    pointer-events: none
+}
+
+.lv-half {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 50%;
+    background-color: #7d2dfd;
+    overflow: hidden;
+    transform: translate3d(0, 0, 0);
+    transition: transform .85s cubic-bezier(.77, 0, .175, 1) .12s;
+    will-change: transform
+}
+
+.lv-half::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-size: 72px 72px;
+    pointer-events: none
+}
+
+.lv-half.top {
+    top: 0
+}
+
+.lv-half.top::before {
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, .18) 1px, transparent 1px),
+        linear-gradient(to top, rgba(255, 255, 255, .18) 1px, transparent 1px);
+    background-position: center bottom;
+    -webkit-mask-image: radial-gradient(ellipse 68% 92% at 50% 100%, #000 0%, rgba(0, 0, 0, .65) 48%, transparent 88%);
+    mask-image: radial-gradient(ellipse 68% 92% at 50% 100%, #000 0%, rgba(0, 0, 0, .65) 48%, transparent 88%)
+}
+
+.lv-half.bot {
+    bottom: 0
+}
+
+.lv-half.bot::before {
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, .18) 1px, transparent 1px),
+        linear-gradient(to bottom, transparent 71px, rgba(255, 255, 255, .18) 71px);
+    background-position: center top;
+    -webkit-mask-image: radial-gradient(ellipse 68% 92% at 50% 0%, #000 0%, rgba(0, 0, 0, .65) 48%, transparent 88%);
+    mask-image: radial-gradient(ellipse 68% 92% at 50% 0%, #000 0%, rgba(0, 0, 0, .65) 48%, transparent 88%)
+}
+
+.lv-loader.is-done .lv-half.top {
+    transform: translate3d(0, -100%, 0)
+}
+
+.lv-loader.is-done .lv-half.bot {
+    transform: translate3d(0, 100%, 0)
+}
+
+.lv-logo {
+    position: relative;
+    z-index: 2;
+    width: clamp(200px, 34vw, 320px);
+    max-width: 78vw;
+    display: grid;
+    place-items: center;
+    transition: transform .4s cubic-bezier(.22, 1, .36, 1), opacity .35s ease
+}
+
+.lv-logo img {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    clip-path: inset(0 100% 0 0);
+    animation: lvReveal 1.35s cubic-bezier(.4, 0, .2, 1) .15s forwards
+}
+
+.lv-logo .lv-img-mob {
+    display: none;
+    filter: brightness(0) invert(1)
+}
+
+@media (max-width:760px) {
+    .lv-logo {
+        width: 88px;
+        height: 88px
+    }
+
+    .lv-logo .lv-img-desk {
+        display: none
+    }
+
+    .lv-logo .lv-img-mob {
+        display: block;
+        height: 100%
+    }
+}
+
+.lv-loader.is-done .lv-logo {
+    transform: scale(.92);
+    opacity: 0
+}
+
+@keyframes lvReveal {
+    0% {
+        clip-path: inset(0 100% 0 0);
+        transform: scale(.92);
+        opacity: .55
+    }
+
+    100% {
+        clip-path: inset(0 0% 0 0);
+        transform: scale(1);
+        opacity: 1
+    }
+}
+
 /* fixed full-height sidebar */
 .side {
     width: 46px;
@@ -251,8 +378,28 @@ section {
     font-weight: 700
 }
 
+.hero h1 span:first-child {
+    margin-bottom: 6px
+}
+
 .hero h1 span:last-child {
     color: #6a1de6
+}
+
+.hero h1 .hero-hl {
+    position: relative;
+    display: inline-block;
+    font-style: normal
+}
+
+.hero h1 .hero-curve {
+    position: absolute;
+    left: 0;
+    bottom: -6px;
+    width: 100%;
+    height: 11px;
+    color: var(--accent);
+    pointer-events: none
 }
 
 .hero .badge {
@@ -2258,6 +2405,10 @@ v-w.vw.is-in {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .lv-loader,
+    .lv-half,
+    .lv-logo,
+    .lv-logo img,
     .side .ic.wa::before,
     .side .ic.wa i,
     .spop,
@@ -2266,5 +2417,9 @@ v-w.vw.is-in {
     .spop-time.tick {
         animation: none;
         transition: none
+    }
+
+    .lv-logo img {
+        clip-path: none
     }
 }
