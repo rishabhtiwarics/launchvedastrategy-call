@@ -381,3 +381,269 @@
 
     scheduleShow(FIRST_SHOW_MS);
 })();
+
+(function () {
+    var modal = document.getElementById('consultModal');
+    var backdrop = document.getElementById('cmodalBackdrop');
+    var closeBtn = document.getElementById('cmodalClose');
+    var form = document.getElementById('consultForm');
+    var successBox = document.getElementById('cmodalSuccess');
+    var doneBtn = document.getElementById('cmDoneBtn');
+    var payIdEl = document.getElementById('cmPayId');
+    var alertEl = document.getElementById('cmFormAlert');
+    var submitBtn = document.getElementById('cmSubmit');
+    var phoneInput = document.getElementById('cmPhone');
+    var brandWrap = document.getElementById('cmBrandWrap');
+    var brandNameInput = document.getElementById('cmBrandName');
+    if (!modal || !form) return;
+
+    // Replace with your live Razorpay Key ID (e.g. 'rzp_live_xxxxxxxxxxxxxx')
+    var RAZORPAY_KEY_ID = 'rzp_test_YourKeyHere';
+    var AMOUNT_PAISE = 399 * 100;
+
+    var triggers = document.querySelectorAll(
+        '.side .cta, .hero .cta, .sec .cta, .worth .cta, .brand-sec .brand-btn, .footer-box .f-cta, .footer-bottom .f-link, .spop-cta'
+    );
+
+    function showAlert(msg) {
+        if (!alertEl) return;
+        if (msg) {
+            alertEl.textContent = msg;
+            alertEl.hidden = false;
+        } else {
+            alertEl.textContent = '';
+            alertEl.hidden = true;
+        }
+    }
+
+    function setFieldError(name, msg) {
+        var err = form.querySelector('[data-err="' + name + '"]');
+        if (!err) return;
+        var field = err.closest('.cm-field');
+        err.textContent = msg || '';
+        if (field) {
+            if (msg) field.classList.add('is-invalid');
+            else field.classList.remove('is-invalid');
+        }
+    }
+
+    function clearAllErrors() {
+        form.querySelectorAll('.cm-field.is-invalid').forEach(function (f) {
+            f.classList.remove('is-invalid');
+        });
+        form.querySelectorAll('.cm-err').forEach(function (e) {
+            e.textContent = '';
+        });
+        showAlert('');
+    }
+
+    function openModal() {
+        clearAllErrors();
+        if (successBox) successBox.hidden = true;
+        form.hidden = false;
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        var spop = document.getElementById('stickyPopup');
+        if (spop) spop.classList.remove('is-open');
+        setTimeout(function () {
+            var nameEl = document.getElementById('cmName');
+            if (nameEl) nameEl.focus();
+        }, 120);
+    }
+
+    function closeModal() {
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+    }
+
+    triggers.forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            openModal();
+        });
+    });
+
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    if (backdrop) backdrop.addEventListener('click', closeModal);
+    if (doneBtn) doneBtn.addEventListener('click', function () {
+        form.reset();
+        if (brandWrap) brandWrap.hidden = true;
+        closeModal();
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && modal.classList.contains('is-open')) {
+            closeModal();
+        }
+    });
+
+    // Strict numeric-only enforcement on Contact No.
+    if (phoneInput) {
+        phoneInput.addEventListener('keydown', function (e) {
+            var allowed = ['Backspace', 'Delete', 'Tab', 'ArrowLeft', 'ArrowRight', 'Home', 'End'];
+            if (allowed.indexOf(e.key) !== -1 || e.ctrlKey || e.metaKey) return;
+            if (!/^[0-9]$/.test(e.key)) {
+                e.preventDefault();
+            }
+        });
+        phoneInput.addEventListener('input', function () {
+            var digits = phoneInput.value.replace(/\D/g, '').slice(0, 10);
+            if (phoneInput.value !== digits) phoneInput.value = digits;
+            if (digits.length === 10) setFieldError('phone', '');
+        });
+        phoneInput.addEventListener('paste', function (e) {
+            e.preventDefault();
+            var pasted = (e.clipboardData || window.clipboardData).getData('text') || '';
+            phoneInput.value = pasted.replace(/\D/g, '').slice(0, 10);
+            setFieldError('phone', '');
+        });
+    }
+
+    // Toggle Brand Name input when "Yes" is selected
+    form.querySelectorAll('input[name="hasBrand"]').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+            setFieldError('hasBrand', '');
+            var isYes = radio.value === 'Yes' && radio.checked;
+            if (brandWrap) brandWrap.hidden = !isYes;
+            if (brandNameInput) {
+                brandNameInput.required = isYes;
+                if (!isYes) {
+                    brandNameInput.value = '';
+                    setFieldError('brandName', '');
+                } else {
+                    brandNameInput.focus();
+                }
+            }
+        });
+    });
+
+    // Clear errors live on input/change
+    form.addEventListener('input', function (e) {
+        if (e.target && e.target.name) setFieldError(e.target.name, '');
+        showAlert('');
+    });
+    form.addEventListener('change', function (e) {
+        if (e.target && e.target.name) setFieldError(e.target.name, '');
+        showAlert('');
+    });
+
+    function validateForm() {
+        clearAllErrors();
+        var firstBad = null;
+        var mark = function (fieldName, msg, el) {
+            setFieldError(fieldName, msg);
+            if (!firstBad && el) firstBad = el;
+        };
+
+        var nameEl = document.getElementById('cmName');
+        var emailEl = document.getElementById('cmEmail');
+        var cityEl = document.getElementById('cmCity');
+        var launchEl = document.getElementById('cmLaunch');
+        var budgetEl = document.getElementById('cmBudget');
+        var catEl = form.querySelector('input[name="category"]:checked');
+        var hasBrandEl = form.querySelector('input[name="hasBrand"]:checked');
+
+        var name = nameEl.value.trim();
+        var phone = phoneInput.value.replace(/\D/g, '');
+        var email = emailEl.value.trim();
+        var city = cityEl.value.trim();
+        var launch = launchEl.value;
+        var budget = budgetEl.value;
+        var category = catEl ? catEl.value : '';
+        var hasBrand = hasBrandEl ? hasBrandEl.value : '';
+        var brandName = brandNameInput ? brandNameInput.value.trim() : '';
+
+        if (name.length < 2) mark('name', 'Please enter your full name.', nameEl);
+        if (!/^[6-9][0-9]{9}$/.test(phone)) mark('phone', 'Enter a valid 10-digit mobile number.', phoneInput);
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) mark('email', 'Please enter a valid email address.', emailEl);
+        if (city.length < 2) mark('city', 'Please enter your city.', cityEl);
+        if (!category) mark('category', 'Please select a brand category.', form.querySelector('input[name="category"]'));
+        if (!launch) mark('launch', 'Please select your launch timeline.', launchEl);
+        if (!budget) mark('budget', 'Please select your budget range.', budgetEl);
+        if (!hasBrand) mark('hasBrand', 'Please select Yes or No.', form.querySelector('input[name="hasBrand"]'));
+        if (hasBrand === 'Yes' && brandName.length < 2) {
+            mark('brandName', 'Please enter your brand name.', brandNameInput);
+        }
+
+        if (firstBad) {
+            firstBad.focus();
+            return null;
+        }
+
+        return {
+            name: name,
+            phone: phone,
+            email: email,
+            city: city,
+            category: category,
+            launch: launch,
+            budget: budget,
+            hasBrand: hasBrand,
+            brandName: hasBrand === 'Yes' ? brandName : 'Not decided yet'
+        };
+    }
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var data = validateForm();
+        if (!data) return;
+
+        if (typeof window.Razorpay !== 'function') {
+            showAlert('Razorpay Checkout could not load. Please check your internet connection and try again.');
+            return;
+        }
+
+        if (!RAZORPAY_KEY_ID || RAZORPAY_KEY_ID.indexOf('YourKeyHere') !== -1) {
+            showAlert('Add your Razorpay Key ID (RAZORPAY_KEY_ID) in assets/js/main.js to open live Razorpay Checkout.');
+            return;
+        }
+
+        submitBtn.disabled = true;
+
+        var options = {
+            key: RAZORPAY_KEY_ID,
+            amount: AMOUNT_PAISE,
+            currency: 'INR',
+            name: 'LaunchVeda',
+            description: '2-Hour 1:1 Brand Strategy Consultation (' + data.category + ')',
+            image: 'assets/img/logo.png',
+            prefill: {
+                name: data.name,
+                email: data.email,
+                contact: data.phone
+            },
+            notes: {
+                category: data.category,
+                city: data.city,
+                launch_timeline: data.launch,
+                budget: data.budget,
+                has_brand_name: data.hasBrand,
+                brand_name: data.brandName
+            },
+            theme: {
+                color: '#7d2dfd'
+            },
+            handler: function (response) {
+                submitBtn.disabled = false;
+                form.hidden = true;
+                if (payIdEl) {
+                    payIdEl.textContent = 'Payment ID: ' + (response.razorpay_payment_id || 'Confirmed');
+                }
+                if (successBox) successBox.hidden = false;
+            },
+            modal: {
+                ondismiss: function () {
+                    submitBtn.disabled = false;
+                }
+            }
+        };
+
+        var rzp = new window.Razorpay(options);
+        rzp.on('payment.failed', function (resp) {
+            submitBtn.disabled = false;
+            var reason = resp && resp.error && resp.error.description ? resp.error.description : 'Payment failed. Please try again.';
+            showAlert(reason);
+        });
+        rzp.open();
+    });
+})();

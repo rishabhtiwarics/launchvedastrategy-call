@@ -2299,6 +2299,7 @@ v-w.vw.is-in {
     width: 100%;
     height: 100%;
     fill: #d6baff;
+    transform-origin: center;
     animation: spopSpin 16s linear infinite
 }
 
@@ -2313,8 +2314,14 @@ v-w.vw.is-in {
 }
 
 .spop-seal-txt {
-    position: relative;
+    position: absolute;
+    inset: 0;
     z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    text-align: center;
     font-size: 10.5px;
     font-weight: 800;
     letter-spacing: -.03em;
@@ -2414,12 +2421,544 @@ v-w.vw.is-in {
     .spop,
     .spop-cta::after,
     .spop-seal-bg,
-    .spop-time.tick {
+    .spop-time.tick,
+    .biz-card::before,
+    .biz-card::after,
+    .cmodal,
+    .cmodal-card {
         animation: none;
         transition: none
     }
 
     .lv-logo img {
         clip-path: none
+    }
+}
+
+/* animated spinning theme border (biz-card) & consultation modal */
+@property --angle {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false
+}
+
+@keyframes spin {
+    from {
+        --angle: 0deg
+    }
+
+    to {
+        --angle: 360deg
+    }
+}
+
+.biz-card {
+    position: relative;
+    border-radius: 22px;
+    background: var(--bg)
+}
+
+.biz-card::after {
+    content: "";
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    bottom: -5px;
+    left: -5px;
+    border-radius: inherit;
+    background: conic-gradient(from var(--angle), transparent 0deg, transparent 255deg, rgba(125, 45, 253, .52) 320deg, transparent 360deg);
+    filter: blur(10px);
+    animation: spin 3.2s linear infinite;
+    z-index: 0;
+    pointer-events: none;
+    opacity: .9
+}
+
+.biz-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    border-radius: inherit;
+    padding: 2px;
+    background: conic-gradient(from var(--angle), transparent 0deg, transparent 245deg, var(--accentd) 295deg, var(--accent) 325deg, #d6baff 342deg, #ffffff 352deg, transparent 360deg);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: spin 3.2s linear infinite;
+    z-index: 3;
+    pointer-events: none
+}
+
+.cmodal {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .28s ease, visibility .28s ease
+}
+
+.cmodal.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto
+}
+
+.cmodal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(20, 16, 42, .62);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px)
+}
+
+.cmodal-card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 540px;
+    box-shadow: 0 28px 70px rgba(20, 16, 42, .34);
+    transform: translate3d(0, 24px, 0) scale(.96);
+    transition: transform .36s cubic-bezier(.22, 1, .36, 1)
+}
+
+.cmodal.is-open .cmodal-card {
+    transform: translate3d(0, 0, 0) scale(1)
+}
+
+.cmodal-inner {
+    position: relative;
+    z-index: 2;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: inherit;
+    padding: 24px 24px 20px;
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent
+}
+
+.cmodal-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: #faf8ff;
+    color: var(--muted);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: background .2s ease, color .2s ease, border-color .2s ease
+}
+
+.cmodal-close:hover {
+    background: var(--tint);
+    border-color: var(--accent);
+    color: var(--accentd)
+}
+
+.cmodal-head {
+    text-align: center;
+    padding-right: 16px;
+    padding-left: 16px;
+    margin-bottom: 18px
+}
+
+.cmodal-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--tint);
+    color: var(--accentd);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase
+}
+
+.cmodal-head h3 {
+    margin-top: 10px;
+    font-size: clamp(20px, 3vw, 25px);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -.03em;
+    color: var(--fg)
+}
+
+.cmodal-head h3 span {
+    color: var(--accent)
+}
+
+.cmodal-head p {
+    margin-top: 6px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--muted)
+}
+
+.cmodal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 13px
+}
+
+.cm-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px
+}
+
+.cm-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    text-align: left
+}
+
+.cm-field[hidden] {
+    display: none
+}
+
+.cm-field > label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--fg);
+    letter-spacing: -.01em
+}
+
+.cm-field > label em {
+    font-style: normal;
+    color: var(--accent)
+}
+
+.cm-field input[type="text"],
+.cm-field input[type="email"],
+.cm-field input[type="tel"],
+.cm-field select {
+    width: 100%;
+    height: 42px;
+    padding: 0 13px;
+    border-radius: 10px;
+    border: 1.5px solid var(--line);
+    background: #faf8ff;
+    color: var(--fg);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    outline: none;
+    transition: border-color .2s ease, background .2s ease, box-shadow .2s ease
+}
+
+.cm-field select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%236a1de6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M2.5 4.5L6 8l3.5-3.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 34px
+}
+
+.cm-field input::placeholder {
+    color: #9892ad
+}
+
+.cm-field input:focus,
+.cm-field select:focus {
+    background: #fff;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3.5px rgba(125, 45, 253, .13)
+}
+
+.cm-phone-wrap {
+    display: flex;
+    align-items: center;
+    height: 42px;
+    border-radius: 10px;
+    border: 1.5px solid var(--line);
+    background: #faf8ff;
+    overflow: hidden;
+    transition: border-color .2s ease, background .2s ease, box-shadow .2s ease
+}
+
+.cm-phone-wrap:focus-within {
+    background: #fff;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3.5px rgba(125, 45, 253, .13)
+}
+
+.cm-cc {
+    flex: none;
+    height: 100%;
+    padding: 0 10px 0 12px;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accentd);
+    border-right: 1px solid var(--line);
+    background: var(--tint)
+}
+
+.cm-phone-wrap input[type="tel"] {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    height: 100%
+}
+
+.cm-phone-wrap input[type="tel"]:focus {
+    border: 0;
+    box-shadow: none;
+    background: transparent
+}
+
+.cm-chips {
+    display: grid;
+    gap: 8px
+}
+
+.cm-cats {
+    grid-template-columns: repeat(4, 1fr)
+}
+
+.cm-yesno {
+    grid-template-columns: 1fr 1fr
+}
+
+.cm-chip {
+    position: relative;
+    cursor: pointer
+}
+
+.cm-chip input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none
+}
+
+.cm-chip span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1.5px solid var(--line);
+    background: #faf8ff;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--fg);
+    transition: border-color .2s ease, background .2s ease, color .2s ease, box-shadow .2s ease
+}
+
+.cm-chip:hover span {
+    border-color: rgba(125, 45, 253, .45)
+}
+
+.cm-chip input:checked + span {
+    background: linear-gradient(180deg, var(--accent), var(--accentd));
+    border-color: var(--accentd);
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(125, 45, 253, .28)
+}
+
+.cm-chip input:focus-visible + span {
+    box-shadow: 0 0 0 3px rgba(125, 45, 253, .25)
+}
+
+.cm-field.is-invalid input[type="text"],
+.cm-field.is-invalid input[type="email"],
+.cm-field.is-invalid select,
+.cm-field.is-invalid .cm-phone-wrap {
+    border-color: #e11d48;
+    background: #fff5f7
+}
+
+.cm-field.is-invalid .cm-chip span {
+    border-color: rgba(225, 29, 72, .55)
+}
+
+.cm-err {
+    display: none;
+    font-size: 11px;
+    font-weight: 600;
+    color: #e11d48;
+    line-height: 1.3
+}
+
+.cm-field.is-invalid .cm-err {
+    display: block
+}
+
+.cm-form-alert {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    color: #be123c;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.45;
+    text-align: center
+}
+
+.cm-submit {
+    margin-top: 4px;
+    width: 100%;
+    height: 48px;
+    border: 1px solid rgba(255, 255, 255, .24);
+    border-radius: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(180deg, var(--accent), var(--accentd));
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .28), 0 0 0 5px rgba(125, 45, 253, .14), 0 14px 28px rgba(125, 45, 253, .34);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    transition: transform .2s ease, box-shadow .2s ease, opacity .2s ease
+}
+
+.cm-submit:hover {
+    transform: translateY(-1.5px);
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .35), 0 0 0 6px rgba(125, 45, 253, .2), 0 18px 34px rgba(125, 45, 253, .42)
+}
+
+.cm-submit:disabled {
+    opacity: .7;
+    cursor: not-allowed;
+    transform: none
+}
+
+.cm-trust {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 2px
+}
+
+.cm-trust span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted)
+}
+
+.cm-trust i {
+    color: var(--accent);
+    font-size: 11px
+}
+
+.cmodal-success {
+    text-align: center;
+    padding: 18px 8px 8px
+}
+
+.cmodal-success[hidden] {
+    display: none
+}
+
+.cm-ok-ic {
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, var(--accent), var(--accentd));
+    color: #fff;
+    font-size: 24px;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 0 8px rgba(125, 45, 253, .14), 0 14px 28px rgba(125, 45, 253, .32)
+}
+
+.cmodal-success h4 {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--fg);
+    letter-spacing: -.025em
+}
+
+.cmodal-success p {
+    margin: 8px auto 0;
+    max-width: 380px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--muted)
+}
+
+.cm-payid {
+    margin: 14px auto 18px;
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--tint);
+    border: 1px solid var(--line);
+    color: var(--accentd);
+    font-size: 12px;
+    font-weight: 700
+}
+
+@media (max-width:600px) {
+    .cmodal {
+        padding: 10px
+    }
+
+    .cmodal-inner {
+        padding: 20px 16px 16px;
+        max-height: calc(100dvh - 20px)
+    }
+
+    .cm-grid {
+        grid-template-columns: 1fr;
+        gap: 11px
+    }
+
+    .cm-cats {
+        grid-template-columns: 1fr 1fr
+    }
+
+    .cm-yesno {
+        grid-template-columns: 1fr
+    }
+
+    .cm-field input[type="text"],
+    .cm-field input[type="email"],
+    .cm-field input[type="tel"],
+    .cm-field select {
+        font-size: 16px
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .biz-card::before,
+    .biz-card::after,
+    .cmodal,
+    .cmodal-card {
+        animation: none;
+        transition: none
     }
 }
