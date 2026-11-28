@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var targets = document.querySelectorAll('.hero h1, .sec h2, .worth h2, .footer-top h2');
     if (!targets.length || reduced) return;
@@ -93,7 +93,7 @@
         { name: 'Rouge Imperia', video: 'https://assets.mixkit.co/videos/20766/20766-720.mp4', tint: '#1e1633', review: '"Saved ₹1.8L in mistakes and launched in 45 days."', client: 'Aarav Mehta · Founder' },
         { name: 'Noir Obsidien', video: 'https://assets.mixkit.co/videos/21695/21695-720.mp4', tint: '#1b142d', review: '"Got direct verified manufacturers on day one."', client: 'Riya Sharma · Co-Founder' },
         { name: 'Ambre Obscur', video: 'https://assets.mixkit.co/videos/21980/21980-720.mp4', tint: '#22183a', review: '"Clear pricing & margin sheet changed everything."', client: 'Kabir Verma · Founder' },
-        { name: 'Argent Eclate', video: 'https://assets.mixkit.co/videos/24161/24161-720.mp4', tint: '#19132a', review: '"Best ₹499 spent before starting my perfume line."', client: 'Neha Kapoor · Founder' },
+        { name: 'Argent Eclate', video: 'https://assets.mixkit.co/videos/24161/24161-720.mp4', tint: '#19132a', review: '"Best ₹399 spent before starting my perfume line."', client: 'Neha Kapoor · Founder' },
         { name: 'Oud Majeste', video: 'https://assets.mixkit.co/videos/23437/23437-720.mp4', tint: '#201638', review: '"Zero fluff—walked away with a full launch plan."', client: 'Vikram Singh · Founder' }
     ];
 
@@ -268,4 +268,87 @@
     var onUp = function () { dragging = false; };
     container.addEventListener('pointerup', onUp);
     container.addEventListener('pointercancel', onUp);
+})();
+
+(function () {
+    var popup = document.getElementById('stickyPopup');
+    var closeBtn = document.getElementById('spopClose');
+    var timeEl = document.getElementById('spopTime');
+    var barEl = document.getElementById('spopBar');
+    if (!popup || !timeEl || !barEl) return;
+
+    var FIRST_SHOW_MS = 1200;
+    var AUTO_REOPEN_MS = 5 * 1000;
+    var CLOSE_REOPEN_MS = 10 * 1000;
+    var TIMER_SEC = 60;
+
+    var remaining = TIMER_SEC;
+    var tickId = null;
+    var reopenId = null;
+
+    function formatTime(sec) {
+        var m = Math.floor(sec / 60);
+        var s = sec % 60;
+        return (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
+    }
+
+    function updateVisual(sec, animate) {
+        var ratio = sec / TIMER_SEC;
+        barEl.style.transition = animate ? 'transform .9s linear' : 'none';
+        barEl.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+        timeEl.textContent = formatTime(sec);
+        if (animate) {
+            timeEl.classList.remove('tick');
+            void timeEl.offsetWidth;
+            timeEl.classList.add('tick');
+        }
+    }
+
+    function stopTick() {
+        if (tickId) {
+            clearInterval(tickId);
+            tickId = null;
+        }
+    }
+
+    function scheduleShow(delay) {
+        if (reopenId) clearTimeout(reopenId);
+        reopenId = setTimeout(openPopup, delay);
+    }
+
+    function hidePopup(reopenDelay) {
+        stopTick();
+        popup.classList.remove('is-open');
+        popup.setAttribute('aria-hidden', 'true');
+        scheduleShow(reopenDelay);
+    }
+
+    function openPopup() {
+        stopTick();
+        remaining = TIMER_SEC;
+        updateVisual(remaining, false);
+        popup.classList.add('is-open');
+        popup.setAttribute('aria-hidden', 'false');
+
+        tickId = setInterval(function () {
+            remaining--;
+            if (remaining <= 0) {
+                updateVisual(0, true);
+                stopTick();
+                setTimeout(function () {
+                    hidePopup(AUTO_REOPEN_MS);
+                }, 800);
+                return;
+            }
+            updateVisual(remaining, true);
+        }, 1000);
+    }
+
+    if (closeBtn) {
+        closeBtn.addEventListener('click', function () {
+            hidePopup(CLOSE_REOPEN_MS);
+        });
+    }
+
+    scheduleShow(FIRST_SHOW_MS);
 })();
