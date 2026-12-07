@@ -880,9 +880,9 @@
             vw = stage.clientWidth || (scroller === window ? window.innerWidth : scroller.clientWidth) || window.innerWidth;
             H = stage.clientHeight || 420;
 
-            gap = clamp(vw * 0.175, 235, 290);
-            cardW = Math.round(clamp(gap * 0.92, 230, 276));
-            padL = Math.round(clamp(vw * 0.18, cardW / 2 + 80, 280));
+            gap = clamp(vw * 0.24, 280, 350);
+            cardW = Math.round(clamp(gap * 0.88, 250, 290));
+            padL = Math.round(clamp(vw * 0.2, cardW / 2 + 90, 280));
             padR = padL;
 
             var amp = clamp((H - 2 * (STEM + 165)) / 2, 14, 20);
@@ -1037,7 +1037,7 @@
                 scroller: scroller,
                 trigger: section,
                 start: 'top top',
-                end: function () { return '+=' + Math.max(300, Math.round((trackW - vw) * SCROLL_FACTOR)); },
+                end: function () { return '+=' + Math.max(900, Math.round((trackW - vw) * 1.4)); },
                 pin: true,
                 scrub: 0.9,
                 anticipatePin: 1,

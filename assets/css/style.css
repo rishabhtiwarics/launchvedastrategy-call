@@ -3106,15 +3106,19 @@ v-w.vw.is-in {
 }
 
 .mj-word__inner.mj-grad {
-    background-size: 300% 100%;
+    background-size: 400% 100%;
 }
 
-.mj-word:nth-last-child(3) .mj-word__inner.mj-grad {
+.mj-word:nth-last-child(4) .mj-word__inner.mj-grad {
     background-position: 0% 0;
 }
 
+.mj-word:nth-last-child(3) .mj-word__inner.mj-grad {
+    background-position: 33% 0;
+}
+
 .mj-word:nth-last-child(2) .mj-word__inner.mj-grad {
-    background-position: 50% 0;
+    background-position: 66% 0;
 }
 
 .mj-word:nth-last-child(1) .mj-word__inner.mj-grad {
