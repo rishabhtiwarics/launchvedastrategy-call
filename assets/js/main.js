@@ -443,8 +443,6 @@
         form.hidden = false;
         modal.classList.add('is-open');
         modal.setAttribute('aria-hidden', 'false');
-        var spop = document.getElementById('stickyPopup');
-        if (spop) spop.classList.remove('is-open');
         setTimeout(function () {
             var nameEl = document.getElementById('cmName');
             if (nameEl) nameEl.focus();
@@ -589,12 +587,12 @@
         if (!data) return;
 
         if (typeof window.Razorpay !== 'function') {
-            showAlert('Razorpay Checkout could not load. Please check your internet connection and try again.');
+            showAlert('Payment checkout could not load. Please check your internet connection and try again.');
             return;
         }
 
         if (!RAZORPAY_KEY_ID || RAZORPAY_KEY_ID.indexOf('YourKeyHere') !== -1) {
-            showAlert('Add your Razorpay Key ID (RAZORPAY_KEY_ID) in assets/js/main.js to open live Razorpay Checkout.');
+            showAlert('Payment gateway is not configured yet. Please try again shortly.');
             return;
         }
 
@@ -880,14 +878,14 @@
 
         function layout() {
             vw = stage.clientWidth || (scroller === window ? window.innerWidth : scroller.clientWidth) || window.innerWidth;
-            H = stage.clientHeight || 360;
+            H = stage.clientHeight || 420;
 
             gap = clamp(vw * 0.175, 235, 290);
             cardW = Math.round(clamp(gap * 0.92, 230, 276));
             padL = Math.round(clamp(vw * 0.18, cardW / 2 + 80, 280));
             padR = padL;
 
-            var amp = clamp((H - 2 * (STEM + 138)) / 2, 14, 22);
+            var amp = clamp((H - 2 * (STEM + 165)) / 2, 14, 20);
             var mid = H * 0.5;
             pts = stops.map(function (_, i) {
                 return { x: padL + i * gap, y: i % 2 === 0 ? mid + amp : mid - amp };
@@ -1165,4 +1163,23 @@
         document.fonts.ready.then(function () { ScrollTrigger.refresh(); });
     }
     window.addEventListener('load', function () { ScrollTrigger.refresh(); }, { once: true });
+})();
+
+(function () {
+    var scroller = document.querySelector('main') || window;
+    document.querySelectorAll('a[href="#manufacturing-journey"]').forEach(function (link) {
+        link.addEventListener('click', function (e) {
+            var target = document.getElementById('manufacturing-journey');
+            if (!target) return;
+            e.preventDefault();
+            var anchor = target.closest('.pin-spacer') || target;
+            if (scroller === window) {
+                var winTop = window.pageYOffset + anchor.getBoundingClientRect().top;
+                window.scrollTo({ top: Math.max(0, winTop), behavior: 'smooth' });
+            } else {
+                var mainTop = scroller.scrollTop + anchor.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+                scroller.scrollTo({ top: Math.max(0, mainTop), behavior: 'smooth' });
+            }
+        });
+    });
 })();
